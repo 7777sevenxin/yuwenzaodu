@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>232部语文早读抽查</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Microsoft YaHei", sans-serif;
+    text-align: center;
+    background: #f7f9fc;
+    min-height: 100vh;
+    /* 整体内容往下移 */
+    padding-top: 22vh;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 50px;
+  }
+  .numbers {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+  }
+  .num {
+    width: 90px;
+    height: 130px;
+    line-height: 130px;
+    font-size: 64px;
+    font-weight: bold;
+    color: #e74c3c;
+    background: #ffffff;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .admin-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+    background: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .admin-btn:hover {
+    background: #2980b9;
+  }
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<div class="title">232部语文早读抽查</div>
+
+<div id="numberContainer" class="numbers hidden">
+  <div class="num" id="n1">0</div>
+  <div class="num" id="n2">0</div>
+  <div class="num" id="n3">0</div>
+  <div class="num" id="n4">0</div>
+  <div class="num" id="n5">0</div>
+  <div class="num" id="n6">0</div>
+</div>
+
+<button class="admin-btn" onclick="showAdmin()">管理员编辑</button>
+
+<script>
+const ADMIN_PASSWORD = "123456";
+const STORAGE_KEY = "zaodu_choucha_232";
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function loadData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function render() {
+  const data = loadData();
+  const container = document.getElementById("numberContainer");
+  if (!data || data.date !== getToday()) {
+    container.classList.add("hidden");
+    return;
+  }
+  container.classList.remove("hidden");
+  for (let i = 1; i <= 6; i++) {
+    document.getElementById(`n${i}`).textContent = data.nums[i-1] || "0";
+  }
+}
+
+function showAdmin() {
+  const pwd = prompt("请输入管理员密码：");
+  if (pwd !== ADMIN_PASSWORD) {
+    alert("密码错误");
+    return;
+  }
+  const input = prompt("请输入6个学号，用空格分隔：", "0 0 0 0 0 0");
+  if (!input) return;
+  const nums = input.trim().split(/\s+/).slice(0,6);
+  while (nums.length < 6) nums.push("0");
+  
+  const data = {
+    date: getToday(),
+    nums: nums
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  alert("保存成功！刷新即可查看");
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
